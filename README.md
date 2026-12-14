@@ -13,7 +13,7 @@ The system allows users to allot lockers, release lockers, pay rent, view locker
 - **Rent Payment:** Update the rent payment period.
 - **Overdue Rent:** Calculate and display pending rent.
 - **File Handling:** Save and retrieve locker records using `lockers.txt`.
-- **Exception Handling:** Handle attempts to allot an occupied locker.
+
 
 ## 💰 Annual Locker Rent
 
