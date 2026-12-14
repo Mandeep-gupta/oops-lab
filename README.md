@@ -1,18 +1,19 @@
 # Bank Locker Allotment & Rent Tracker
 
 ## 📌 Project Overview
-The Bank Locker Allotment & Rent Tracker is a menu-driven C++ application designed to manage bank lockers and their rental payments.
+The Bank Locker Allotment & Rent Tracker is a menu-driven C++ application used to manage bank lockers and their annual rental payments.
 
-It allows bank staff to allot lockers to customers, release lockers, manage rent payments, and view locker details. The system also uses file handling to save and retrieve records.
+The system allows users to allot lockers, release lockers, pay rent, view locker details, and check overdue rent. It uses file handling to store locker information and maintain transaction records.
 
 ## ✨ Features
-- **Locker Allotment:** Allot lockers to customers in Small, Medium, and Large sizes.
-- **Rent Management:** Manage annual locker rent payments.
-- **Locker Release:** Release an occupied locker.
-- **Display Records:** View all locker details and payment status.
-- **File Handling:** Save and load locker records using `lockers.txt`.
-- **Dynamic Memory Allocation:** Automatically increases array capacity when required.
-- **Input Validation:** Prevents releasing or paying rent for invalid or empty lockers.
+- **Locker Allotment:** Allot lockers to customers.
+- **Locker Categories:** Small, Medium, and Large lockers.
+- **Fixed Annual Rent:** Different rental charges for each locker size.
+- **Locker Surrender:** Release an occupied locker.
+- **Rent Payment:** Update the rent payment period.
+- **Overdue Rent:** Calculate and display pending rent.
+- **File Handling:** Save and retrieve locker records using `lockers.txt`.
+- **Exception Handling:** Handle attempts to allot an occupied locker.
 
 ## 💰 Annual Locker Rent
 
@@ -23,48 +24,49 @@ It allows bank staff to allot lockers to customers, release lockers, manage rent
 | Large (L) | ₹6,000 |
 
 ## 🛠️ Concepts Used
-This project demonstrates important C++ concepts:
+This project demonstrates the following C++ concepts:
 
 - Classes and Objects
 - Encapsulation
-- Constructors and Destructors
-- Static Data Members and Functions
-- Operator Overloading
-- Dynamic Memory Allocation (`new` and `delete`)
-- File Handling (`ifstream` and `ofstream`)
-- Arrays of Objects
+- Constructors
+- Array of Objects
+- Constant Data Members
 - Member Functions
+- File Handling (`ifstream`, `ofstream`)
+- File Append Mode (`ios::app`)
+- Exception Handling (`try`, `throw`, `catch`)
+- Conditional Statements and Loops
 
 ## 💻 Technologies Used
-- Programming Language: C++
-- Compiler: GCC / MinGW
-- Header Files: `iostream`, `cstring`, `fstream`
+- **Language:** C++
+- **Compiler:** GCC / MinGW
+- **Header Files:** `iostream`, `fstream`, `cstring`
 
 ## ▶️ How to Run
 
-**1. Clone the repository**
+### 1. Clone the Repository
 ```bash
 git clone <repository-url>
 ```
 
-**2. Open the project folder**
+### 2. Open the Project Folder
 ```bash
-cd bank-locker-system
+cd Bank-Locker-System
 ```
 
-**3. Compile the program**
+### 3. Compile the Program
 ```bash
 g++ main.cpp -o locker
 ```
 
-**4. Run the program**
+### 4. Run the Program
 
-Windows:
+**Windows:**
 ```bash
 locker.exe
 ```
 
-Linux / macOS:
+**Linux / macOS:**
 ```bash
 ./locker
 ```
@@ -74,13 +76,14 @@ Linux / macOS:
 | Option | Operation |
 |---|---|
 | 1 | Allot Locker |
-| 2 | Release Locker |
+| 2 | Release Locker (Surrender) |
 | 3 | Pay Rent |
 | 4 | Display All Lockers |
-| 5 | Save Data |
+| 5 | List Overdue Rents |
 | 0 | Exit |
 
 ## 📁 Project Structure
+
 ```text
 Bank-Locker-System/
 │
@@ -89,19 +92,119 @@ Bank-Locker-System/
 └── README.md
 ```
 
-`lockers.txt` is generated when the program saves data.
+- `main.cpp`: Contains the complete C++ source code.
+- `lockers.txt`: Stores locker information and transaction records.
+
+The data file is created automatically when the program saves information.
 
 ## 🚀 Future Improvements
+- Add customer phone number details.
+- Allow released lockers to be allotted again.
+- Add input validation for locker size and rent payment.
 - Add customer search functionality.
-- Add overdue rent detection.
-- Add exception handling for occupied lockers.
-- Add automatic rent calculation based on the current year.
-- Improve input validation.
+- Support more than 10 lockers.
 
 ## 👨‍💻 Author
 **Mandeep Gupta**
 
 B.Tech – Computer Science Engineering
 
-## 📄 License
-This project is created for educational and academic purposes.
+## 📄 Purpose
+This project is developed for academic purposes under the P155 Banking Applications assignment. It demonstrates the practical implementation of object-oriented programming, arrays of objects, constant members, file handling, and exception handling in C++.
+
+
+
+
+
+
+                 +------------------+
+                 |      START       |
+                 +------------------+
+                          |
+                          v
+              +------------------------+
+              | Create LockerRoom       |
+              | Object and Load File    |
+              +------------------------+
+                          |
+                          v
+              +------------------------+
+              |     DISPLAY MENU       |
+              +------------------------+
+                          |
+                          v
+              +------------------------+
+              |     Enter Choice       |
+              +------------------------+
+                          |
+                          v
+                 +----------------+
+                 |  Choice?       |
+                 +----------------+
+                   /   |   |   \
+                  /    |   |    \
+                 v     v   v     v
+              [ 1 ]  [ 2 ][ 3 ] [ 4 ]
+                |      |    |     |
+                v      v    v     v
+           +--------+ +------+ +------+ +----------+
+           | Allot  | |Release| | Pay  | | Display  |
+           | Locker | |Locker | | Rent | | All      |
+           +--------+ +------+ +------+ +----------+
+                |       |       |          |
+                v       v       v          |
+          +----------+ +------+ +------+   |
+          | Check    | |Check | |Check |   |
+          | Capacity | |Locker| |Locker|   |
+          +----------+ +------+ +------+   |
+                |       |       |          |
+                v       v       v          |
+          +----------+ +------+ +------+   |
+          | Enter    | |Release| |Enter |   |
+          | Details  | |Locker | |Years |   |
+          +----------+ +------+ +------+   |
+                |       |       |          |
+                v       v       v          |
+          +----------+ +------+ +------+   |
+          | Allot    | |Append| |Update|   |
+          | Locker   | |File  | |Rent  |   |
+          +----------+ +------+ +------+   |
+                |       |       |          |
+                +-------+-------+----------+
+                          |
+                          v
+              +------------------------+
+              |      SAVE DATA         |
+              +------------------------+
+                          |
+                          v
+              +------------------------+
+              |     DISPLAY MENU       |
+              +------------------------+
+                          |
+                          v
+                 +----------------+
+                 |  Choice = 5?   |
+                 +----------------+
+                          |
+                          v
+              +------------------------+
+              |   CHECK OVERDUE RENT   |
+              +------------------------+
+                          |
+                          v
+              +------------------------+
+              |   DISPLAY OVERDUE     |
+              +------------------------+
+                          |
+                          v
+                 +----------------+
+                 |   Choice = 0?  |
+                 +----------------+
+                    |         |
+                   No        Yes
+                    |         |
+                    v         v
+               MAIN MENU  +----------+
+                          |   END    |
+                          +----------+
