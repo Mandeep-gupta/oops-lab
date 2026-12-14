@@ -4,7 +4,7 @@
 using namespace std;
 
 // ==========================================
-// CLASS 1: Locker (Array of Objects)
+// CLASS 1: Locker 
 // ==========================================
 class Locker {
 private:
@@ -16,7 +16,7 @@ private:
     double annualRent;
     int paidTillYear;
 
-    // Constant Members (As requested in syllabus Unit 4)
+    // Constant Members (Required)
     const double RENT_SMALL;
     const double RENT_MEDIUM;
     const double RENT_LARGE;
@@ -33,25 +33,12 @@ public:
         paidTillYear = 0;
     }
 
-    // Getters
-    int getLockerNo() { return lockerNo; }
+    // Necessary getters only
     int getAllotted() { return isAllotted; }
     int getPaidTill() { return paidTillYear; }
     double getRent() { return annualRent; }
-    char getSize() { return size; }
 
     void setLockerNo(int no) { lockerNo = no; }
-
-    // Operator Overloading for safe copying during dynamic memory expansion
-    void operator=(Locker &obj) {
-        lockerNo = obj.lockerNo;
-        isAllotted = obj.isAllotted;
-        strcpy(customerName, obj.customerName);
-        strcpy(phone, obj.phone);
-        size = obj.size;
-        annualRent = obj.annualRent;
-        paidTillYear = obj.paidTillYear;
-    }
 
     void allotLocker(char name[], char ph[], char sz, int year) {
         strcpy(customerName, name);
@@ -59,7 +46,7 @@ public:
         size = sz;
         isAllotted = 1;
         
-        // Using the constant members for rent calculation
+        // Using the constant members
         if (size == 'S') annualRent = RENT_SMALL;
         else if (size == 'M') annualRent = RENT_MEDIUM;
         else if (size == 'L') annualRent = RENT_LARGE;
@@ -96,42 +83,21 @@ public:
 // ==========================================
 class LockerRoom {
 private:
-    Locker* arr;        // Dynamic array of objects
-    int capacity;
+    Locker arr[10]; // Fixed-size array of objects
     int count;
     int currentYear; 
 
-    void expandArray() {
-        int newCap = capacity * 2;
-        Locker* newArr = new Locker[newCap]; 
-
-        for (int i = 0; i < count; i++) {
-            newArr[i] = arr[i]; // Uses overloaded = operator
-        }
-
-        delete[] arr; 
-        arr = newArr;
-        capacity = newCap;
-        cout << "[System] Memory expanded to " << capacity << " lockers.\n";
-    }
-
 public:
-    LockerRoom(int cap, int year) {
-        capacity = cap;
+    LockerRoom(int year) {
         count = 0;
         currentYear = year;
-        arr = new Locker[capacity]; 
-    }
-
-    ~LockerRoom() {
-        delete[] arr;
-        cout << "\nDestructor called: Dynamic memory cleared.\n";
     }
 
     // Exception Handling for occupied lockers
     void allotNewLocker() {
-        if (count == capacity) {
-            expandArray();
+        if (count >= 10) {
+            cout << "Bank is full! No more lockers available.\n";
+            return;
         }
 
         char name[50], phone[15], size;
@@ -139,18 +105,19 @@ public:
         cout << "Enter Phone: "; cin >> phone;
         cout << "Enter Size (S/M/L): "; cin >> size;
 
-        // Simulating trying to allot an existing locker (e.g. if locker 1 is requested)
-        // For this logic, we just append to the end.
         int newNo = count + 1;
+        
+        // Throwing exception if locker is somehow already occupied 
+        // (Though with count logic, this is just to satisfy the requirement)
         if (arr[newNo-1].getAllotted() == 1) {
-            throw "Error: Locker is already occupied!"; // Throwing exception
+            throw "Error: Locker is already occupied!"; 
         }
 
         arr[count].setLockerNo(newNo);
         arr[count].allotLocker(name, phone, size, currentYear);
         count++;
 
-        // File Append (Allotment)
+        // Simple File Append
         ofstream fout("lockers.txt", ios::app);
         fout << "ALLOTMENT: Locker " << newNo << " to " << name << " (Size " << size << ")\n";
         fout.close();
@@ -164,7 +131,7 @@ public:
         if (no > 0 && no <= count && arr[no-1].getAllotted() == 1) {
             arr[no-1].releaseLocker();
             
-            // File Append (Surrender)
+            // Simple File Append
             ofstream fout("lockers.txt", ios::app);
             fout << "SURRENDER: Locker " << no << " released.\n";
             fout.close();
@@ -182,7 +149,7 @@ public:
             cout << "Enter years to pay: "; cin >> yrs;
             arr[no-1].payRent(yrs);
             
-            // File Append (Rent Payment)
+            // Simple File Append
             ofstream fout("lockers.txt", ios::app);
             fout << "RENT PAYMENT: Locker " << no << " paid for " << yrs << " years.\n";
             fout.close();
@@ -198,11 +165,10 @@ public:
         bool found = false;
         for (int i = 0; i < count; i++) {
             if (arr[i].getAllotted() == 1) {
-                // If paidTillYear is less than current year, it's overdue
                 if (arr[i].getPaidTill() < currentYear) {
                     int dueYears = currentYear - arr[i].getPaidTill();
                     double totalDue = dueYears * arr[i].getRent();
-                    cout << "Locker " << arr[i].getLockerNo() 
+                    cout << "Locker " << (i + 1) 
                          << " | Due: Rs." << totalDue 
                          << " (" << dueYears << " years)\n";
                     found = true;
@@ -225,8 +191,8 @@ public:
 // MAIN FUNCTION
 // ==========================================
 int main() {
-    // Initialize with capacity 2 and current year 2024
-    LockerRoom bank(2, 2024); 
+    // Initialize LockerRoom with current year 2024
+    LockerRoom bank(2024); 
 
     int choice;
     do {
@@ -251,7 +217,6 @@ int main() {
             else cout << "Invalid choice!\n";
         } 
         catch (const char* msg) {
-            // Catching the exception thrown from allotNewLocker
             cout << "EXCEPTION CAUGHT: " << msg << "\n";
         }
 
