@@ -1,144 +1,130 @@
 #include <iostream>
-#include <cstring>
 #include <fstream>
+#include <cstring>
 using namespace std;
 
-// ==========================================
-// CLASS 1: Locker 
-// ==========================================
 class Locker {
 private:
     int lockerNo;
-    int isAllotted;
     char customerName[50];
-    char phone[15];
-    char size;          // 'S', 'M', 'L'
+    char size;
     double annualRent;
     int paidTillYear;
+    int isAllotted;
 
-    // Constant Members (Required)
     const double RENT_SMALL;
     const double RENT_MEDIUM;
     const double RENT_LARGE;
 
 public:
-    // Constructor initializing constant members
-    Locker() : RENT_SMALL(2000.0), RENT_MEDIUM(3500.0), RENT_LARGE(6000.0) {
+    Locker() : RENT_SMALL(2000), RENT_MEDIUM(3500), RENT_LARGE(6000) {
         lockerNo = 0;
         isAllotted = 0;
         strcpy(customerName, "Empty");
-        strcpy(phone, "-");
         size = '-';
         annualRent = 0;
         paidTillYear = 0;
     }
 
-    // Necessary getters only
     int getAllotted() { return isAllotted; }
     int getPaidTill() { return paidTillYear; }
     double getRent() { return annualRent; }
+    int getLockerNo() { return lockerNo; }
 
-    void setLockerNo(int no) { lockerNo = no; }
-
-    void allotLocker(char name[], char ph[], char sz, int year) {
+    void allot(int no, char name[], char sz, int year) {
+        lockerNo = no;
         strcpy(customerName, name);
-        strcpy(phone, ph);
         size = sz;
         isAllotted = 1;
         
-        // Using the constant members
         if (size == 'S') annualRent = RENT_SMALL;
         else if (size == 'M') annualRent = RENT_MEDIUM;
-        else if (size == 'L') annualRent = RENT_LARGE;
+        else annualRent = RENT_LARGE;
         
-        paidTillYear = year - 1; // Rent pending for current year
+        paidTillYear = year - 1; 
     }
 
-    void releaseLocker() {
+    void release() {
         isAllotted = 0;
         strcpy(customerName, "Empty");
-        strcpy(phone, "-");
         size = '-';
         annualRent = 0;
         paidTillYear = 0;
     }
 
-    void payRent(int years) {
-        paidTillYear += years;
+    void payRent(int yrs) {
+        paidTillYear += yrs;
     }
 
     void display() {
-        if (isAllotted == 0) {
+        if (isAllotted == 0)
             cout << lockerNo << "\tEmpty\n";
-        } else {
-            cout << lockerNo << "\t" << customerName << "\t" << phone 
-                 << "\t" << size << "\tRs." << annualRent 
-                 << "\tPaid till: " << paidTillYear << "\n";
-        }
+        else
+            cout << lockerNo << "\t" << customerName << "\t" << size 
+                 << "\tRs." << annualRent << "\tPaid till: " << paidTillYear << "\n";
+    }
+
+    void saveToFile(ofstream &fout) {
+        fout << lockerNo << " " << isAllotted << " " << customerName << " " 
+             << size << " " << annualRent << " " << paidTillYear << "\n";
+    }
+
+    void loadFromFile(ifstream &fin) {
+        fin >> lockerNo >> isAllotted >> customerName >> size >> annualRent >> paidTillYear;
     }
 };
 
-// ==========================================
-// CLASS 2: LockerRoom (Bank Manager)
-// ==========================================
 class LockerRoom {
 private:
-    Locker arr[10]; // Fixed-size array of objects
+    Locker arr[10];
     int count;
-    int currentYear; 
+    int currentYear;
 
 public:
-    LockerRoom(int year) {
+    LockerRoom() {
         count = 0;
-        currentYear = year;
+        currentYear = 2024;
+        loadAllFromFile();
     }
 
-    // Exception Handling for occupied lockers
-    void allotNewLocker() {
-        if (count >= 10) {
-            cout << "Bank is full! No more lockers available.\n";
-            return;
-        }
+    void allotLocker() {
+        if (count >= 10) { cout << "Bank is full!\n"; return; }
 
-        char name[50], phone[15], size;
+        char name[50], size;
         cout << "Enter Name: "; cin >> name;
-        cout << "Enter Phone: "; cin >> phone;
         cout << "Enter Size (S/M/L): "; cin >> size;
 
         int newNo = count + 1;
-        
-        // Throwing exception if locker is somehow already occupied 
-        // (Though with count logic, this is just to satisfy the requirement)
+
         if (arr[newNo-1].getAllotted() == 1) {
-            throw "Error: Locker is already occupied!"; 
+            throw "Locker is already occupied!";
         }
 
-        arr[count].setLockerNo(newNo);
-        arr[count].allotLocker(name, phone, size, currentYear);
+        arr[count].allot(newNo, name, size, currentYear);
         count++;
 
-        // Simple File Append
         ofstream fout("lockers.txt", ios::app);
-        fout << "ALLOTMENT: Locker " << newNo << " to " << name << " (Size " << size << ")\n";
+        fout << "Allotted Locker " << newNo << " to " << name << "\n";
         fout.close();
 
-        cout << "Locker Allotted Successfully!\n";
+        saveAllToFile();
+        cout << "Allotted Successfully!\n";
     }
 
     void releaseLocker() {
         int no;
-        cout << "Enter Locker No to release: "; cin >> no;
+        cout << "Enter Locker No: "; cin >> no;
         if (no > 0 && no <= count && arr[no-1].getAllotted() == 1) {
-            arr[no-1].releaseLocker();
+            arr[no-1].release();
             
-            // Simple File Append
             ofstream fout("lockers.txt", ios::app);
-            fout << "SURRENDER: Locker " << no << " released.\n";
+            fout << "Released Locker " << no << "\n";
             fout.close();
             
-            cout << "Locker released.\n";
+            saveAllToFile();
+            cout << "Released successfully.\n";
         } else {
-            cout << "Invalid or empty locker.\n";
+            cout << "Invalid locker.\n";
         }
     }
 
@@ -149,54 +135,64 @@ public:
             cout << "Enter years to pay: "; cin >> yrs;
             arr[no-1].payRent(yrs);
             
-            // Simple File Append
             ofstream fout("lockers.txt", ios::app);
-            fout << "RENT PAYMENT: Locker " << no << " paid for " << yrs << " years.\n";
+            fout << "Paid rent for Locker " << no << " for " << yrs << " years\n";
             fout.close();
             
-            cout << "Rent paid successfully.\n";
+            saveAllToFile();
+            cout << "Rent paid.\n";
         } else {
             cout << "Invalid locker.\n";
         }
     }
 
-    void displayOverdue() {
-        cout << "\n--- OVERDUE RENTS (As of Year " << currentYear << ") ---\n";
-        bool found = false;
+    void showOverdue() {
+        cout << "\n--- OVERDUE RENTS ---\n";
         for (int i = 0; i < count; i++) {
-            if (arr[i].getAllotted() == 1) {
-                if (arr[i].getPaidTill() < currentYear) {
-                    int dueYears = currentYear - arr[i].getPaidTill();
-                    double totalDue = dueYears * arr[i].getRent();
-                    cout << "Locker " << (i + 1) 
-                         << " | Due: Rs." << totalDue 
-                         << " (" << dueYears << " years)\n";
-                    found = true;
-                }
+            if (arr[i].getAllotted() == 1 && arr[i].getPaidTill() < currentYear) {
+                int dueYears = currentYear - arr[i].getPaidTill();
+                cout << "Locker " << arr[i].getLockerNo() 
+                     << " | Due: Rs." << (dueYears * arr[i].getRent()) << "\n";
             }
         }
-        if (!found) cout << "No overdue rents.\n";
     }
 
-    void displayAll() {
-        cout << "\nNo.\tName\tPhone\tSize\tRent\tStatus\n";
-        cout << "----------------------------------------------------\n";
+    void showAll() {
+        cout << "\nNo\tName\tSize\tRent\tStatus\n";
+        cout << "--------------------------------------\n";
         for (int i = 0; i < count; i++) {
             arr[i].display();
         }
     }
+
+    void saveAllToFile() {
+        ofstream fout("lockers.txt");
+        fout << count << "\n";
+        for (int i = 0; i < count; i++) {
+            arr[i].saveToFile(fout);
+        }
+        fout.close();
+    }
+
+    void loadAllFromFile() {
+        ifstream fin("lockers.txt");
+        if (!fin) return;
+        
+        fin >> count;
+        for (int i = 0; i < count; i++) {
+            arr[i].loadFromFile(fin);
+        }
+        fin.close();
+    }
 };
 
-// ==========================================
-// MAIN FUNCTION
-// ==========================================
 int main() {
-    // Initialize LockerRoom with current year 2024
-    LockerRoom bank(2024); 
-
+    LockerRoom bank;
     int choice;
-    do {
-        cout << "\n--- BANK LOCKER SYSTEM ---\n";
+
+    do { cout << "\n--------------------------";
+        cout << "\n   BANK LOCKER SYSTEM   \n";
+      cout << "--------------------------\n\n";
         cout << "1. Allot Locker\n";
         cout << "2. Release Locker (Surrender)\n";
         cout << "3. Pay Rent\n";
@@ -206,18 +202,16 @@ int main() {
         cout << "Enter choice: ";
         cin >> choice;
 
-        // Exception handling block
+
         try {
-            if (choice == 1) bank.allotNewLocker();
+            if (choice == 1) bank.allotLocker();
             else if (choice == 2) bank.releaseLocker();
             else if (choice == 3) bank.payRent();
-            else if (choice == 4) bank.displayAll();
-            else if (choice == 5) bank.displayOverdue();
-            else if (choice == 0) cout << "Exiting...\n";
-            else cout << "Invalid choice!\n";
+            else if (choice == 4) bank.showAll();
+            else if (choice == 5) bank.showOverdue();
         } 
         catch (const char* msg) {
-            cout << "EXCEPTION CAUGHT: " << msg << "\n";
+            cout << "EXCEPTION: " << msg << "\n";
         }
 
     } while (choice != 0);
